@@ -1,0 +1,12 @@
+{
+  "name": "gitrun-ivt-scraper",
+  "version": "1.0.0",
+  "description": "GC gold futures scraper for GitHub Actions",
+  "main": "scrape_gold_future.js",
+  "scripts": {
+    "scrape": "node scrape_gold_future.js"
+  },
+  "dependencies": {
+    "googleapis": "^140.0.0"
+  }
+}
