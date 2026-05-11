@@ -82,13 +82,18 @@ async function pushToSheets(data) {
     }
 
     const now = new Date();
+    const nowIso = now.toISOString();
     const notes = Array.isArray(data.notes) ? data.notes.join(' | ') : '';
     const row = [
-      now.toISOString(),
-      now.toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' }),
+      nowIso.slice(0, 10),
+      nowIso.slice(11, 19),
+      now.toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok' }),
+      now.toLocaleTimeString('th-TH', {
+        timeZone: 'Asia/Bangkok',
+        hour12: false,
+      }),
       data.contract,
       data.visibleSeries,
-      data.displayedPrice,
       data.priceFromState,
       data.currency,
       data.lastUpdateTimeUnixMs,
@@ -99,7 +104,7 @@ async function pushToSheets(data) {
 
     await sheets.spreadsheets.values.append({
       spreadsheetId: sheetId,
-      range: `${sheetName}!A:J`,
+      range: `${sheetName}!A:K`,
       valueInputOption: 'USER_ENTERED',
       insertDataOption: 'INSERT_ROWS',
       requestBody: {

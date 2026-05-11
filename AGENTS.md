@@ -101,7 +101,7 @@ Locks the exact npm dependency tree used by GitHub Actions. This file should be 
 
 GitHub Actions workflow for scheduled and manual scraper runs on `ubuntu-latest`.
 
-Current schedule is `0,30 2-8 * * 1-5`, which runs every 30 minutes from 02:00 through 08:30 UTC on weekdays.
+Current schedule is `0,30 * * * 1-5`, which runs every 30 minutes on weekdays.
 
 ### `.env.example`
 
@@ -137,22 +137,21 @@ Current implemented flow:
 
 ## Output Schema
 
-`scrape_gold_future.js` currently returns the following JSON fields on success:
+`pushToSheets()` appends the following 11 columns to Google Sheets on success:
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `url` | string | Source Investing.com URL. Current value is `https://www.investing.com/commodities/gold`. |
+| `utc_date` | string | UTC date from `new Date().toISOString().slice(0, 10)`. |
+| `utc_time` | string | UTC time from `new Date().toISOString().slice(11, 19)`. |
+| `bkk_date` | string | Bangkok date from `new Date().toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok' })`. |
+| `bkk_time` | string | Bangkok time from `new Date().toLocaleTimeString('th-TH', { timeZone: 'Asia/Bangkok', hour12: false })`. |
 | `contract` | string or null | Contract heading parsed from the page, for example `Gold (GCM6)`. Returns `null` if the heading regex does not match. |
 | `visibleSeries` | string | Visible gold series label parsed from the returned HTML. Expected target value is `Real-time derived`. |
-| `gcOptionFound` | boolean | Hardcoded `true` after the script successfully finds the `GC` selector option in embedded state. |
-| `gcOptionLink` | string | Absolute Investing.com link built from the embedded `GC` option link. |
-| `displayedPrice` | string or null | Visible price parsed from `data-test="instrument-price-last"`. Returns `null` if the price regex does not match. |
 | `priceFromState` | string | Price formatted from embedded page state. Uses the visible instrument price by default, or the GC relative price when fallback logic is used. |
 | `currency` | string | Currency from `instrument.price.currency`, expected to be `USD`. |
 | `lastUpdateTimeUnixMs` | number | Numeric timestamp from `instrument.price.lastUpdateTime`. |
-| `selectedSymbol` | string | Hardcoded selected symbol. Current value is `GC`. |
 | `switchedToGc` | boolean | `false` when visible series is already `Real-time derived`; `true` when fallback GC embedded data is used. |
-| `notes` | array of strings | Empty by default. Contains a fallback explanation when `visibleSeries` is not `Real-time derived`. |
+| `notes` | string | Joined notes from `Array.isArray(data.notes) ? data.notes.join(' | ') : ''`. |
 
 Error output schema:
 
